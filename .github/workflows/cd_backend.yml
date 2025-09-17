@@ -22,3 +22,10 @@ jobs:
           file: ./docker/Dockerfile.backend
           push: true
           tags: suveshpandey/user-app-backend:${{ github.sha }}
+
+      ## Step to deploy this to a vm
+      - name: Deploy to the VM
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" &> ~/ssh_key
+          chmod 700 /home/runner/ssh_key
+          ssh -o StrictHostKeyChecking=no -i ~/ssh_key root@54.145.60.216 -t "docker stop user-app-backend && docker run --name user-app-backend -d -p 8080:8080 suveshpandey/user-app-backend:${{ github.sha }}"
